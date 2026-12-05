@@ -631,7 +631,7 @@
       currentCategory = cat;
       document.querySelectorAll('.category-tabs .tab-btn').forEach(b => b.classList.remove('active-tab'));
       btnEl.classList.add('active-tab');
-      // BROKEN: renderMenu();
+      renderMenu();
     }
 
     function toggleClosingCutoff() {
@@ -654,7 +654,7 @@
         btn.innerText = 'Shop Time: Open (Click to Simulate Last 15 Mins)';
         warn.style.display = 'none';
       }
-      // BROKEN: renderMenu();
+      renderMenu();
     }
 
     function renderMenu() {
@@ -722,7 +722,7 @@
       document.getElementById('selected-item-label').innerText = `Selected: ${item.name} (Base: ${item.basePrice} TRY)`;
       renderDynamicOptions(item);
       document.getElementById('customize-fields').style.display = 'block';
-      // BROKEN: renderMenu();
+      renderMenu();
     }
 
     function renderDynamicOptions(item) {
@@ -1070,7 +1070,7 @@
       document.getElementById('pay-btn').innerText = `Pay Online Now (${finalTotal} TRY)`;
     }
 
-    function checkoutCart() { return; // BROKEN
+    function checkoutCart() {
       if (cart.length === 0) return;
 
       if (isClosingSoon && cart.some(item => item.requiresMachine)) {
@@ -1187,7 +1187,7 @@
         selectedMenuItem = null;
         document.getElementById('customize-fields').style.display = 'none';
       }
-      // BROKEN: renderMenu();
+      renderMenu();
       renderFavorites();
     }
 
@@ -1325,7 +1325,7 @@
       }
     }
 
-    // BROKEN: renderMenu();
+    renderMenu();
   </script>
 
 </body>
