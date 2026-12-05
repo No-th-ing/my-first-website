@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cOFe - Pre-Order & Pickup Prototype</title>
+  <title>cOFe - Full Interactive Prototype (Release 1)</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: #f7f3ef;
@@ -22,45 +23,102 @@
     }
     header h1 { margin: 0; font-size: 28px; }
     header p { margin: 5px 0 0; color: #d7ccc8; font-size: 14px; }
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
     .loyalty-banner {
       background: #4e342e;
       color: #ffe082;
-      display: inline-block;
-      padding: 6px 14px;
+      padding: 8px 16px;
       border-radius: 20px;
       font-size: 13px;
       font-weight: bold;
-      margin-top: 10px;
+    }
+    .sim-btn {
+      background: #6d4c41;
+      color: #fff;
+      border: 1px solid #a1887f;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      width: auto;
+      margin: 0;
+    }
+    .sim-btn.closing-active {
+      background: #c62828;
+      border-color: #ffcdd2;
     }
     .container {
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto 20px;
       background: #fff;
       padding: 20px;
       border-radius: 12px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.06);
     }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      max-width: 960px;
+      margin: 0 auto 20px;
+    }
+    @media (max-width: 768px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+    .two-col .container { margin: 0; width: 100%; }
     .barista-panel {
       background-color: #263238;
       color: #eceff1;
       border-top: 5px solid #ff9800;
     }
     .barista-panel h2 { color: #ffb74d; margin-top: 0; }
+    .favorites-bar {
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      padding: 12px 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+    .fav-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #d7ccc8;
+      padding: 6px 12px;
+      border-radius: 20px;
+      margin: 5px 8px 0 0;
+      font-size: 13px;
+    }
+    .fav-chip button {
+      width: auto;
+      margin: 0;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 15px;
-      margin-top: 15px;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
     }
     .card {
       border: 2px solid #e0d6cc;
       border-radius: 10px;
-      padding: 15px;
+      padding: 14px;
       background: #fdfbf9;
       cursor: pointer;
       transition: 0.2s;
+      position: relative;
     }
-    .card:hover {
+    .card:hover:not(.disabled) {
       border-color: #6d4c41;
       transform: translateY(-2px);
     }
@@ -68,28 +126,97 @@
       border-color: #3e2723;
       background: #efebe9;
     }
-    .card h3 { margin: 0 0 8px; }
+    .card.disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background: #eeeeee;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 16px; }
     .badge {
       display: inline-block;
-      font-size: 12px;
-      padding: 3px 8px;
+      font-size: 11px;
+      padding: 3px 7px;
       border-radius: 6px;
-      margin-right: 5px;
-      margin-bottom: 5px;
+      margin-right: 4px;
+      margin-bottom: 4px;
     }
     .caffeine { background: #efebe9; color: #4e342e; }
     .allergen { background: #ffebee; color: #c62828; }
     .safe { background: #e8f5e9; color: #2e7d32; }
-    .price { font-weight: bold; font-size: 16px; margin-top: 10px; color: #3e2723; }
+    .cutoff-badge { background: #b71c1c; color: #fff; font-weight: bold; }
+    .price { font-weight: bold; font-size: 15px; margin-top: 8px; color: #3e2723; }
+    .warning-banner {
+      background: #ffebee;
+      border-left: 4px solid #c62828;
+      color: #b71c1c;
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
     .form-group { margin-bottom: 12px; }
-    label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+    label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 13px; }
     select, input[type="text"] {
       width: 100%;
-      padding: 10px;
+      padding: 9px;
       border: 1px solid #ccc;
       border-radius: 8px;
       font-size: 14px;
-      box-sizing: border-box;
+    }
+    .btn-row { display: flex; gap: 10px; }
+    button {
+      background-color: #3e2723;
+      color: white;
+      border: none;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 8px;
+    }
+    button:hover { background-color: #5d4037; }
+    .secondary-btn { background-color: #795548; }
+    .cancel-btn { background-color: #c62828; width: auto; padding: 7px 14px; font-size: 13px; }
+    .arrive-btn { background-color: #0277bd; width: auto; padding: 7px 14px; font-size: 13px; }
+    .barista-btn {
+      background-color: #ff9800;
+      color: #212121;
+      width: auto;
+      padding: 7px 14px;
+      font-size: 13px;
+      margin-right: 6px;
+    }
+    .delay-btn {
+      background-color: #546e7a;
+      color: #fff;
+      width: auto;
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+    .remove-link {
+      color: #c62828;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+      margin-left: 10px;
+    }
+    .redeem-box {
+      background: #e8f5e9;
+      border: 1px solid #81c784;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 14px;
     }
     .car-box {
       background: #f5f5f5;
@@ -98,58 +225,22 @@
       border: 1px dashed #9e9e9e;
       margin-bottom: 12px;
     }
-    button {
-      background-color: #3e2723;
-      color: white;
-      border: none;
-      padding: 12px 20px;
-      font-size: 15px;
-      font-weight: bold;
+    .status-box {
+      padding: 14px;
       border-radius: 8px;
-      cursor: pointer;
-      width: 100%;
-      margin-top: 10px;
-    }
-    button:hover { background-color: #5d4037; }
-    .cancel-btn { background-color: #c62828; }
-    .cancel-btn:hover { background-color: #b71c1c; }
-    .arrive-btn { background-color: #0277bd; }
-    .arrive-btn:hover { background-color: #01579b; }
-    .barista-btn {
-      background-color: #ff9800;
-      color: #212121;
-      width: auto;
-      padding: 8px 16px;
+      margin-top: 12px;
+      line-height: 1.5;
       font-size: 14px;
     }
-    .barista-btn:hover { background-color: #ffa726; }
-    .status-box {
-      padding: 15px;
-      border-radius: 8px;
-      margin-top: 15px;
-      line-height: 1.6;
-    }
-    .grace-box {
-      background: #fff8e1;
-      border: 1px solid #ffe082;
-      color: #6d4c41;
-    }
-    .locked-box {
-      background: #e8f5e9;
-      border: 1px solid #a5d6a7;
-      color: #1b5e20;
-    }
-    .canceled-box {
-      background: #ffebee;
-      border: 1px solid #ef9a9a;
-      color: #b71c1c;
-    }
+    .grace-box { background: #fff8e1; border: 1px solid #ffe082; color: #6d4c41; }
+    .locked-box { background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; }
+    .canceled-box { background: #ffebee; border: 1px solid #ef9a9a; color: #b71c1c; }
     .push-alert {
       background: #1565c0;
       color: #fff;
-      padding: 10px 14px;
+      padding: 8px 12px;
       border-radius: 6px;
-      margin-top: 10px;
+      margin-top: 8px;
       font-weight: bold;
     }
     .ticket-item {
@@ -183,6 +274,24 @@
       font-size: 12px;
       margin-left: 8px;
     }
+    .stock-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 15px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #455a64;
+    }
+    .stock-toggle {
+      background: #455a64;
+      color: #fff;
+      width: auto;
+      margin: 0;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+    .stock-toggle.out { background: #b71c1c; }
   </style>
 </head>
 <body>
@@ -190,121 +299,294 @@
   <header>
     <h1>cOFe</h1>
     <p>Mobile Pre-Order & Curbside Pickup Prototype (Release 1)</p>
-    <div class="loyalty-banner" id="loyalty-display">
-      Loyalty Stamps: 4 / 5 (1 more cup for a Free Drink!)
+    <div class="header-controls">
+      <div class="loyalty-banner" id="loyalty-display">
+        Loyalty Stamps: 5 / 5 — Free Drink Voucher Ready!
+      </div>
+      <button class="sim-btn" id="closing-toggle-btn" onclick="toggleClosingCutoff()">
+        Shop Time: Open (Click to Simulate Last 15 Mins)
+      </button>
     </div>
   </header>
 
   <div class="container">
-    <h2>1. Select a Drink from the Menu</h2>
-    <p>Click any item below to customize and order:</p>
+    <h2>1. Menu & Saved Favorites</h2>
 
-    <div class="menu-grid">
-      <div class="card" onclick="selectDrink('Espresso', 70, this)">
-        <h3>Espresso</h3>
-        <span class="badge caffeine">Caffeine: 63 mg</span>
-        <span class="badge safe">Allergens: None</span>
-        <div class="price">70 TRY</div>
+    <div class="favorites-bar">
+      <strong>Top 2 Saved Favorites (1-Tap Reorder):</strong>
+      <div id="favorites-list" style="margin-top: 6px;">
+        <span style="font-size: 13px; color: #6d4c41;">No saved favorites yet. Customize any drink below and save up to 2!</span>
+      </div>
+    </div>
+
+    <div id="cutoff-warning" class="warning-banner" style="display: none;"></div>
+
+    <div class="menu-grid" id="menu-grid"></div>
+  </div>
+
+  <div class="two-col">
+    <div class="container">
+      <h2>2. Customize Drink</h2>
+      <p id="selected-item-label" style="font-weight: bold; color: #5d4037;">
+        Select an available item from the menu above.
+      </p>
+
+      <div id="customize-fields" style="display: none;">
+        <div class="form-group">
+          <label>Cup Size</label>
+          <select id="size">
+            <option value="Small" data-extra="0">Small (+0 TRY)</option>
+            <option value="Medium" data-extra="10" selected>Medium (+10 TRY)</option>
+            <option value="Large" data-extra="20">Large (+20 TRY)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Milk Type</label>
+          <select id="milk">
+            <option value="Regular Milk">Regular Milk</option>
+            <option value="Oat Milk">Oat Milk</option>
+            <option value="Almond Milk">Almond Milk</option>
+            <option value="No Milk">No Milk</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Sugar Level</label>
+          <select id="sugar">
+            <option value="Normal Sugar">Normal Sugar</option>
+            <option value="Less Sugar">Less Sugar</option>
+            <option value="No Sugar">No Sugar</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Extra Notes for Barista</label>
+          <input type="text" id="notes" placeholder="e.g., Extra hot, light ice..." />
+        </div>
+
+        <div class="btn-row">
+          <button onclick="addCurrentToCart()">+ Add to Cart</button>
+          <button class="secondary-btn" onclick="saveCurrentToFavorites()">Save Favorite</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <h2>3. Your Order Cart & Checkout</h2>
+      <div id="cart-items">
+        <p style="color: #757575; font-size: 14px;">Your cart is empty. Add one or more drinks to order.</p>
       </div>
 
-      <div class="card" onclick="selectDrink('Iced Oat Latte', 95, this)">
-        <h3>Iced Oat Latte</h3>
-        <span class="badge caffeine">Caffeine: 75 mg</span>
-        <span class="badge allergen">Allergens: Milk / Oats</span>
-        <div class="price">95 TRY</div>
-      </div>
+      <div id="checkout-section" style="display: none;">
+        <div id="cart-summary" style="margin-top: 12px; font-size: 14px; line-height: 1.6;"></div>
 
-      <div class="card" onclick="selectDrink('Coffee of the Day', 65, this)">
-        <h3>Coffee of the Day (Ready)</h3>
-        <span class="badge caffeine">Caffeine: 120 mg</span>
-        <span class="badge safe">Allergens: None</span>
-        <div class="price">65 TRY</div>
-      </div>
+        <div id="redeem-section" class="redeem-box" style="display: none;">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 0;">
+            <input type="checkbox" id="use-loyalty-checkbox" onchange="renderCart()" />
+            <span id="redeem-label">Redeem 5 Loyalty Stamps for 1 Free Drink</span>
+          </label>
+        </div>
 
-      <div class="card" onclick="selectDrink('Chocolate Cake', 110, this)">
-        <h3>Chocolate Cake (Ready)</h3>
-        <span class="badge caffeine">Caffeine: 10 mg</span>
-        <span class="badge allergen">Allergens: Milk, Gluten</span>
-        <div class="price">110 TRY</div>
+        <div class="form-group" style="margin-top: 12px;">
+          <label>Pickup Method</label>
+          <select id="pickup-method" onchange="togglePickupFields()">
+            <option value="In-Store Pickup">In-Store Pickup</option>
+            <option value="Curbside Car Pickup">Curbside Car Pickup</option>
+          </select>
+        </div>
+
+        <div class="car-box" id="car-details" style="display: none;">
+          <div class="form-group">
+            <label>Car Plate Number</label>
+            <input type="text" id="car-plate" placeholder="e.g., 34 ABC 123" />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>Car Color</label>
+            <input type="text" id="car-color" placeholder="e.g., Black" />
+          </div>
+        </div>
+
+        <button id="pay-btn" onclick="checkoutCart()">Pay Online Now</button>
       </div>
     </div>
   </div>
 
-  <div class="container" id="customize-section" style="display: none;">
-    <h2>2. Customize, Pickup & Prepay Online</h2>
-    <p id="selected-item-label" style="font-weight: bold; color: #5d4037;"></p>
-
-    <div class="form-group">
-      <label>Cup Size</label>
-      <select id="size">
-        <option value="Small">Small</option>
-        <option value="Medium" selected>Medium</option>
-        <option value="Large">Large</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label>Milk Type</label>
-      <select id="milk">
-        <option value="Regular Milk">Regular Milk</option>
-        <option value="Oat Milk">Oat Milk</option>
-        <option value="Almond Milk">Almond Milk</option>
-        <option value="No Milk">No Milk</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label>Sugar Level</label>
-      <select id="sugar">
-        <option value="Normal Sugar">Normal Sugar</option>
-        <option value="Less Sugar">Less Sugar</option>
-        <option value="No Sugar">No Sugar</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label>Pickup Method</label>
-      <select id="pickup-method" onchange="togglePickupFields()">
-        <option value="In-Store Pickup">In-Store Pickup</option>
-        <option value="Curbside Car Pickup">Curbside Car Pickup</option>
-      </select>
-    </div>
-
-    <div class="car-box" id="car-details" style="display: none;">
-      <div class="form-group">
-        <label>Car Plate Number</label>
-        <input type="text" id="car-plate" placeholder="e.g., 34 ABC 123" />
-      </div>
-      <div class="form-group" style="margin-bottom: 0;">
-        <label>Car Color</label>
-        <input type="text" id="car-color" placeholder="e.g., Black" />
-      </div>
-    </div>
-
-    <div class="form-group">
-      <label>Extra Notes for Barista</label>
-      <input type="text" id="notes" placeholder="e.g., Extra hot, light ice..." />
-    </div>
-
-    <button onclick="payOnline()">Pay Online Now</button>
-
-    <div id="order-status-area"></div>
+  <div class="container" id="customer-orders-section" style="display: none;">
+    <h2>4. Your Active Orders (Live Tracking)</h2>
+    <div id="customer-orders-list"></div>
   </div>
 
   <div class="container barista-panel">
-    <h2>3. Barista Tablet Queue (Shop Side)</h2>
-    <p style="font-size: 14px; color: #cfd8dc;">Paid orders appear here automatically after the 15-second grace window:</p>
+    <h2>5. Barista Tablet Interface (Shop Side)</h2>
+    <p style="font-size: 13px; color: #cfd8dc; margin-bottom: 8px;">
+      Manage item availability (F-04) & prepare incoming orders (F-11, F-12, F-16):
+    </p>
+    <div class="stock-controls" id="barista-stock-controls"></div>
     <div id="barista-queue">
       <p style="color: #90a4ae; font-style: italic;">No active orders in queue yet.</p>
     </div>
   </div>
 
   <script>
-    let currentDrink = null;
-    let graceTimer = null;
-    let activeOrder = null;
-    let baristaOrders = [];
-    let loyaltyStamps = 4;
+    const menuItems = [
+      { id: 1, name: 'Espresso', basePrice: 70, caffeine: 63, allergens: 'None', requiresMachine: true, inStock: true },
+      { id: 2, name: 'Iced Oat Latte', basePrice: 95, caffeine: 75, allergens: 'Milk / Oats', requiresMachine: true, inStock: true },
+      { id: 3, name: 'Coffee of the Day', basePrice: 65, caffeine: 120, allergens: 'None', requiresMachine: false, inStock: true },
+      { id: 4, name: 'Chocolate Cake', basePrice: 110, caffeine: 10, allergens: 'Milk, Gluten', requiresMachine: false, inStock: true },
+      { id: 5, name: 'Bottled Water', basePrice: 25, caffeine: 0, allergens: 'None', requiresMachine: false, inStock: true }
+    ];
+
+    let isClosingSoon = false;
+    let selectedMenuItem = null;
+    let cart = [];
+    let favorites = [];
+    let orders = [];
+    let loyaltyStamps = 5;
+
+    function toggleClosingCutoff() {
+      isClosingSoon = !isClosingSoon;
+      const btn = document.getElementById('closing-toggle-btn');
+      const warn = document.getElementById('cutoff-warning');
+
+      if (isClosingSoon) {
+        btn.classList.add('closing-active');
+        btn.innerText = 'Shop Time: 22:48 (12m to Close - Machines Off)';
+        warn.style.display = 'block';
+        warn.innerHTML = '<strong>15-Minute Closing Rule Active:</strong> Coffee machines are off for cleaning. Ready-to-serve items (Coffee of the Day, Chocolate Cake, Bottled Water) remain available!';
+        if (selectedMenuItem && selectedMenuItem.requiresMachine) {
+          selectedMenuItem = null;
+          document.getElementById('customize-fields').style.display = 'none';
+          document.getElementById('selected-item-label').innerText = 'Machine drinks are closed. Please pick a Ready-to-Serve item.';
+        }
+      } else {
+        btn.classList.remove('closing-active');
+        btn.innerText = 'Shop Time: Open (Click to Simulate Last 15 Mins)';
+        warn.style.display = 'none';
+      }
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById('menu-grid');
+      grid.innerHTML = menuItems.map(item => {
+        const blockedByClosing = isClosingSoon && item.requiresMachine;
+        const disabled = !item.inStock || blockedByClosing;
+        const isActive = selectedMenuItem && selectedMenuItem.id === item.id;
+
+        let statusBadge = '';
+        if (!item.inStock) {
+          statusBadge = `<span class="badge cutoff-badge">Out of Stock</span>`;
+        } else if (blockedByClosing) {
+          statusBadge = `<span class="badge cutoff-badge">Machines Off</span>`;
+        } else if (!item.requiresMachine) {
+          statusBadge = `<span class="badge safe">Ready-to-Serve</span>`;
+        }
+
+        const allergenClass = item.allergens === 'None' ? 'safe' : 'allergen';
+
+        return `
+          <div class="card ${disabled ? 'disabled' : ''} ${isActive ? 'active' : ''}" onclick="selectMenuItem(${item.id})">
+            <h3>${item.name}</h3>
+            ${statusBadge}
+            <span class="badge caffeine">Caffeine: ${item.caffeine} mg</span>
+            <span class="badge ${allergenClass}">Allergens: ${item.allergens}</span>
+            <div class="price">From ${item.basePrice} TRY</div>
+          </div>
+        `;
+      }).join('');
+
+      renderBaristaStockControls();
+    }
+
+    function selectMenuItem(id) {
+      const item = menuItems.find(m => m.id === id);
+      if (!item || !item.inStock) return;
+      if (isClosingSoon && item.requiresMachine) {
+        alert('Machines turn off 15 minutes before closing. Please choose Coffee of the Day, Chocolate Cake, or Bottled Water.');
+        return;
+      }
+
+      selectedMenuItem = item;
+      document.getElementById('selected-item-label').innerText = `Customizing: ${item.name} (Base: ${item.basePrice} TRY)`;
+      document.getElementById('customize-fields').style.display = 'block';
+      renderMenu();
+    }
+
+    function buildCustomizedItem() {
+      const sizeSelect = document.getElementById('size');
+      const size = sizeSelect.value;
+      const extraPrice = Number(sizeSelect.options[sizeSelect.selectedIndex].dataset.extra);
+      const milk = document.getElementById('milk').value;
+      const sugar = document.getElementById('sugar').value;
+      const notes = document.getElementById('notes').value.trim() || 'None';
+
+      return {
+        menuId: selectedMenuItem.id,
+        name: selectedMenuItem.name,
+        requiresMachine: selectedMenuItem.requiresMachine,
+        caffeine: selectedMenuItem.caffeine,
+        size,
+        milk,
+        sugar,
+        notes,
+        unitPrice: selectedMenuItem.basePrice + extraPrice
+      };
+    }
+
+    function addCurrentToCart() {
+      if (!selectedMenuItem) return;
+      const customItem = buildCustomizedItem();
+      cart.push(customItem);
+      document.getElementById('notes').value = '';
+      renderCart();
+    }
+
+    function saveCurrentToFavorites() {
+      if (!selectedMenuItem) return;
+      if (favorites.length >= 2) {
+        alert('You can save up to 2 favorite orders (F-14). Remove one first to replace it.');
+        return;
+      }
+      favorites.push(buildCustomizedItem());
+      renderFavorites();
+    }
+
+    function renderFavorites() {
+      const favDiv = document.getElementById('favorites-list');
+      if (favorites.length === 0) {
+        favDiv.innerHTML = `<span style="font-size: 13px; color: #6d4c41;">No saved favorites yet. Customize any drink below and save up to 2!</span>`;
+        return;
+      }
+      favDiv.innerHTML = favorites.map((fav, idx) => `
+        <span class="fav-chip">
+          <strong>${fav.name}</strong> (${fav.size}, ${fav.milk})
+          <button onclick="addFavoriteToCart(${idx})">+ Add</button>
+          <span class="remove-link" onclick="removeFavorite(${idx})">×</span>
+        </span>
+      `).join('');
+    }
+
+    function addFavoriteToCart(idx) {
+      const fav = favorites[idx];
+      const menuObj = menuItems.find(m => m.id === fav.menuId);
+      if (!menuObj.inStock || (isClosingSoon && menuObj.requiresMachine)) {
+        alert(`${fav.name} is currently unavailable.`);
+        return;
+      }
+      cart.push({ ...fav });
+      renderCart();
+    }
+
+    function removeFavorite(idx) {
+      favorites.splice(idx, 1);
+      renderFavorites();
+    }
+
+    function removeFromCart(idx) {
+      cart.splice(idx, 1);
+      renderCart();
+    }
 
     function togglePickupFields() {
       const method = document.getElementById('pickup-method').value;
@@ -312,189 +594,313 @@
         method === 'Curbside Car Pickup' ? 'block' : 'none';
     }
 
-    function selectDrink(name, price, cardElement) {
-      currentDrink = { name, price };
+    function renderCart() {
+      const cartDiv = document.getElementById('cart-items');
+      const checkoutSec = document.getElementById('checkout-section');
+      const redeemSec = document.getElementById('redeem-section');
+      const useLoyaltyCheckbox = document.getElementById('use-loyalty-checkbox');
 
-      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
-      cardElement.classList.add('active');
+      if (cart.length === 0) {
+        cartDiv.innerHTML = `<p style="color: #757575; font-size: 14px;">Your cart is empty. Add one or more drinks to order.</p>`;
+        checkoutSec.style.display = 'none';
+        return;
+      }
 
-      document.getElementById('selected-item-label').innerText = `Selected: ${name} (${price} TRY)`;
-      document.getElementById('customize-section').style.display = 'block';
+      checkoutSec.style.display = 'block';
+
+      cartDiv.innerHTML = cart.map((item, idx) => `
+        <div class="cart-item">
+          <div>
+            <strong>${idx + 1}. ${item.name}</strong> (${item.size}, ${item.milk}, ${item.sugar})<br>
+            <span style="font-size: 12px; color: #6d4c41;">Notes: ${item.notes} | Caffeine: ${item.caffeine} mg</span>
+          </div>
+          <div>
+            <strong>${item.unitPrice} TRY</strong>
+            <span class="remove-link" onclick="removeFromCart(${idx})">Remove</span>
+          </div>
+        </div>
+      `).join('');
+
+      const subtotal = cart.reduce((sum, item) => sum + item.unitPrice, 0);
+      const totalCaffeine = cart.reduce((sum, item) => sum + item.caffeine, 0);
+      const maxDrinkPrice = Math.max(...cart.map(item => item.unitPrice));
+
+      let discount = 0;
+      if (loyaltyStamps >= 5) {
+        redeemSec.style.display = 'block';
+        document.getElementById('redeem-label').innerText = `Redeem 5 Loyalty Stamps for 1 Free Drink (-${maxDrinkPrice} TRY)`;
+        if (useLoyaltyCheckbox.checked) {
+          discount = maxDrinkPrice;
+        }
+      } else {
+        redeemSec.style.display = 'none';
+        useLoyaltyCheckbox.checked = false;
+      }
+
+      const finalTotal = subtotal - discount;
+      const activeQueueCount = orders.filter(o => o.status === 'Received' || o.status === 'Preparing').length;
+      const estPrepMins = Math.min(5, 2 + activeQueueCount);
+
+      document.getElementById('cart-summary').innerHTML = `
+        Items: <strong>${cart.length}</strong> | Total Caffeine: <strong>${totalCaffeine} mg</strong><br>
+        Estimated Prep Time: <strong>~${estPrepMins} mins</strong><br>
+        Subtotal: ${subtotal} TRY ${discount > 0 ? `<span style="color:#2e7d32;">(Free Drink Discount: -${discount} TRY)</span>` : ''}<br>
+        <span style="font-size: 16px;">Total to Pay: <strong>${finalTotal} TRY</strong></span>
+      `;
+
+      document.getElementById('pay-btn').innerText = `Pay Online Now (${finalTotal} TRY)`;
     }
 
-    function payOnline() {
-      if (!currentDrink) return;
+    function checkoutCart() {
+      if (cart.length === 0) return;
+
+      if (isClosingSoon && cart.some(item => item.requiresMachine)) {
+        alert('Remove machine-prepared drinks from cart because closing cutoff (15 mins) is active.');
+        return;
+      }
 
       const pickupMethod = document.getElementById('pickup-method').value;
       const carPlate = document.getElementById('car-plate').value.trim();
-      const carColor = document.getElementById('car-color').value.trim() || 'Unspecified color';
+      const carColor = document.getElementById('car-color').value.trim() || 'Unspecified';
 
       if (pickupMethod === 'Curbside Car Pickup' && !carPlate) {
         alert('Please enter your car plate number for Curbside Pickup.');
         return;
       }
 
-      if (graceTimer) clearInterval(graceTimer);
+      const redeemedFreeDrink = loyaltyStamps >= 5 && document.getElementById('use-loyalty-checkbox').checked;
+      const subtotal = cart.reduce((sum, item) => sum + item.unitPrice, 0);
+      const discount = redeemedFreeDrink ? Math.max(...cart.map(item => item.unitPrice)) : 0;
+      const finalPaid = subtotal - discount;
 
-      const size = document.getElementById('size').value;
-      const milk = document.getElementById('milk').value;
-      const sugar = document.getElementById('sugar').value;
-      const notes = document.getElementById('notes').value || 'None';
-      const orderId = 'COFE-' + Math.floor(100 + Math.random() * 900);
+      if (redeemedFreeDrink) {
+        loyaltyStamps -= 5;
+        updateLoyaltyBanner();
+      }
 
-      activeOrder = {
-        id: orderId,
-        name: currentDrink.name,
-        price: currentDrink.price,
-        details: `${size}, ${milk}, ${sugar}`,
-        notes: notes,
+      const paidDrinksCount = Math.max(0, cart.length - (redeemedFreeDrink ? 1 : 0));
+
+      const newOrder = {
+        id: 'COFE-' + Math.floor(100 + Math.random() * 900),
+        items: [...cart],
+        paidAmount: finalPaid,
+        paidDrinksCount: paidDrinksCount,
+        redeemedFreeDrink: redeemedFreeDrink,
         pickupMethod: pickupMethod,
         carInfo: pickupMethod === 'Curbside Car Pickup' ? `${carPlate} (${carColor})` : '',
         arrived: false,
-        status: 'Grace Window'
+        status: 'Grace Window',
+        secondsLeft: 15,
+        delayedBonusGiven: false,
+        timerId: null
       };
 
-      let secondsLeft = 15;
-      const statusArea = document.getElementById('order-status-area');
+      cart = [];
+      document.getElementById('use-loyalty-checkbox').checked = false;
+      renderCart();
 
-      function renderGraceWindow() {
-        statusArea.innerHTML = `
-          <div class="status-box grace-box">
-            <strong>Payment Approved! Order #${activeOrder.id}</strong><br>
-            Item: ${activeOrder.name} (${activeOrder.details}) | Pickup: ${activeOrder.pickupMethod}<br>
-            Grace window active: <strong><span id="timer-count">${secondsLeft}</span>s</strong> remaining to cancel.<br>
-            <button class="cancel-btn" onclick="cancelOrder()">Cancel Order (Full Refund)</button>
-          </div>
-        `;
-      }
+      orders.unshift(newOrder);
+      document.getElementById('customer-orders-section').style.display = 'block';
 
-      renderGraceWindow();
-
-      graceTimer = setInterval(() => {
-        secondsLeft--;
-        const timerSpan = document.getElementById('timer-count');
-        if (timerSpan) timerSpan.innerText = secondsLeft;
-
-        if (secondsLeft <= 0) {
-          clearInterval(graceTimer);
-          activeOrder.status = 'Received';
-          baristaOrders.unshift(activeOrder);
-          renderCustomerOrderStatus();
-          renderBaristaQueue();
+      newOrder.timerId = setInterval(() => {
+        newOrder.secondsLeft--;
+        if (newOrder.secondsLeft <= 0) {
+          clearInterval(newOrder.timerId);
+          newOrder.status = 'Received';
         }
+        renderAllOrders();
       }, 1000);
+
+      renderAllOrders();
     }
 
-    function cancelOrder() {
-      if (graceTimer) clearInterval(graceTimer);
-      const statusArea = document.getElementById('order-status-area');
-      statusArea.innerHTML = `
-        <div class="status-box canceled-box">
-          <strong>Order #${activeOrder.id} Canceled!</strong><br>
-          Canceled within the 15-second grace window. Full refund of ${activeOrder.price} TRY issued.
-        </div>
-      `;
+    function cancelOrder(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order || order.status !== 'Grace Window') return;
+
+      clearInterval(order.timerId);
+      order.status = 'Canceled';
+      if (order.redeemedFreeDrink) {
+        loyaltyStamps += 5;
+        updateLoyaltyBanner();
+      }
+      renderAllOrders();
     }
 
-    function notifyArrival() {
-      if (!activeOrder) return;
-      activeOrder.arrived = true;
-      renderCustomerOrderStatus();
+    function notifyArrival(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.arrived = true;
+      renderAllOrders();
+    }
+
+    function advanceOrderStatus(orderId, nextStatus) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = nextStatus;
+
+      if (nextStatus === 'Completed' && order.paidDrinksCount > 0) {
+        loyaltyStamps += order.paidDrinksCount;
+        updateLoyaltyBanner();
+        renderCart();
+      }
+      renderAllOrders();
+    }
+
+    function simulateDelayCompensation(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order || order.delayedBonusGiven) return;
+      order.delayedBonusGiven = true;
+      loyaltyStamps += 1;
+      updateLoyaltyBanner();
+      renderCart();
+      renderAllOrders();
+    }
+
+    function toggleItemStock(menuId) {
+      const item = menuItems.find(m => m.id === menuId);
+      if (!item) return;
+      item.inStock = !item.inStock;
+      if (!item.inStock && selectedMenuItem && selectedMenuItem.id === menuId) {
+        selectedMenuItem = null;
+        document.getElementById('customize-fields').style.display = 'none';
+      }
+      renderMenu();
+      renderFavorites();
+    }
+
+    function renderBaristaStockControls() {
+      const div = document.getElementById('barista-stock-controls');
+      div.innerHTML = menuItems.map(item => `
+        <button class="stock-toggle ${item.inStock ? '' : 'out'}" onclick="toggleItemStock(${item.id})">
+          ${item.name}: ${item.inStock ? 'In Stock' : 'OUT OF STOCK'}
+        </button>
+      `).join('');
+    }
+
+    function renderAllOrders() {
+      renderCustomerOrders();
       renderBaristaQueue();
     }
 
-    function renderCustomerOrderStatus() {
-      if (!activeOrder) return;
-      const statusArea = document.getElementById('order-status-area');
-      let pushHtml = '';
-      let curbsideBtnHtml = '';
+    function renderCustomerOrders() {
+      const listDiv = document.getElementById('customer-orders-list');
+      listDiv.innerHTML = orders.map(order => {
+        const itemsSummary = order.items.map(i => `${i.name} (${i.size}, ${i.milk})`).join(' + ');
 
-      if (activeOrder.pickupMethod === 'Curbside Car Pickup' && activeOrder.status !== 'Completed') {
-        if (!activeOrder.arrived) {
-          curbsideBtnHtml = `<button class="arrive-btn" onclick="notifyArrival()">I Have Arrived (Send Car Alert to Barista)</button>`;
-        } else {
-          curbsideBtnHtml = `<div style="margin-top:8px; color:#01579b; font-weight:bold;">Curbside Arrival Alert Sent! Bringing order to ${activeOrder.carInfo}.</div>`;
-        }
-      }
-
-      if (activeOrder.status === 'Ready') {
-        pushHtml = `<div class="push-alert">Push Notification: Your order #${activeOrder.id} is READY for pickup!</div>`;
-      } else if (activeOrder.status === 'Completed') {
-        pushHtml = `<div class="push-alert" style="background:#2e7d32;">Order #${activeOrder.id} Completed! +1 Loyalty Stamp awarded.</div>`;
-      }
-
-      statusArea.innerHTML = `
-        <div class="status-box locked-box">
-          <strong>Order #${activeOrder.id} Locked & Sent to Barista!</strong><br>
-          Pickup: <strong>${activeOrder.pickupMethod}</strong> ${activeOrder.carInfo ? '— Car: ' + activeOrder.carInfo : ''}<br>
-          Live Order Status: <strong>${activeOrder.status}</strong> (Est. prep time: ~5 mins)
-          ${pushHtml}
-          ${curbsideBtnHtml}
-        </div>
-      `;
-    }
-
-    function renderBaristaQueue() {
-      const queueDiv = document.getElementById('barista-queue');
-      if (baristaOrders.length === 0) {
-        queueDiv.innerHTML = `<p style="color: #90a4ae; font-style: italic;">No active orders in queue yet.</p>`;
-        return;
-      }
-
-      queueDiv.innerHTML = baristaOrders.map((order, index) => {
-        let actionBtn = '';
-        if (order.status === 'Received') {
-          actionBtn = `<button class="barista-btn" onclick="advanceOrderStatus(${index}, 'Preparing')">Start Preparing</button>`;
-        } else if (order.status === 'Preparing') {
-          actionBtn = `<button class="barista-btn" onclick="advanceOrderStatus(${index}, 'Ready')">Mark as Ready</button>`;
-        } else if (order.status === 'Ready') {
-          actionBtn = `<button class="barista-btn" onclick="advanceOrderStatus(${index}, 'Completed')">Complete Order</button>`;
+        if (order.status === 'Canceled') {
+          return `
+            <div class="status-box canceled-box">
+              <strong>Order #${order.id} — Canceled</strong><br>
+              Items: ${itemsSummary}<br>
+              Full refund of ${order.paidAmount} TRY issued within the 15-second grace window.
+            </div>
+          `;
         }
 
-        const arrivalBadge = order.arrived
-          ? `<span class="arrival-pill">CUSTOMER ARRIVED AT CAR!</span>`
+        if (order.status === 'Grace Window') {
+          return `
+            <div class="status-box grace-box">
+              <strong>Order #${order.id} — Payment Approved (${order.paidAmount} TRY)</strong><br>
+              Items: ${itemsSummary} | Pickup: ${order.pickupMethod}<br>
+              Grace window active: <strong>${order.secondsLeft}s</strong> remaining to cancel.<br>
+              <button class="cancel-btn" onclick="cancelOrder('${order.id}')">Cancel Order (Full Refund)</button>
+            </div>
+          `;
+        }
+
+        let pushHtml = '';
+        if (order.status === 'Ready') {
+          pushHtml = `<div class="push-alert">Push Notification: Your order #${order.id} is READY for pickup!</div>`;
+        } else if (order.status === 'Completed') {
+          pushHtml = `<div class="push-alert" style="background:#2e7d32;">Order #${order.id} Completed! +${order.paidDrinksCount} Loyalty Stamp(s) earned.</div>`;
+        }
+
+        let delayHtml = order.delayedBonusGiven
+          ? `<div style="color:#e65100; font-weight:bold; margin-top:6px;">Delay Compensation (F-16): Preparation exceeded 5 mins — +1 Bonus Loyalty Stamp added!</div>`
           : '';
 
+        let curbsideBtnHtml = '';
+        if (order.pickupMethod === 'Curbside Car Pickup' && order.status !== 'Completed') {
+          curbsideBtnHtml = !order.arrived
+            ? `<button class="arrive-btn" onclick="notifyArrival('${order.id}')">I Have Arrived (Alert Barista)</button>`
+            : `<div style="margin-top:6px; color:#01579b; font-weight:bold;">Curbside Arrival Sent! Car: ${order.carInfo}</div>`;
+        }
+
         return `
-          <div class="ticket-item ${order.arrived ? 'curbside-alert' : ''}">
-            <div>
-              <strong>Order #${order.id}</strong> — ${order.name}
-              <span class="status-pill">${order.status}</span>
-              ${arrivalBadge}
-            </div>
-            <div style="font-size: 14px; margin-top: 6px; color: #cfd8dc;">
-              Customization: ${order.details} | Notes: <strong>${order.notes}</strong><br>
-              Pickup: <strong>${order.pickupMethod}</strong> ${order.carInfo ? '— ' + order.carInfo : ''}
-            </div>
-            ${actionBtn}
+          <div class="status-box locked-box">
+            <strong>Order #${order.id} — Live Status: ${order.status}</strong><br>
+            Items: ${itemsSummary}<br>
+            Pickup: <strong>${order.pickupMethod}</strong> ${order.carInfo ? '— ' + order.carInfo : ''}
+            ${delayHtml}
+            ${pushHtml}
+            ${curbsideBtnHtml}
           </div>
         `;
       }).join('');
     }
 
-    function advanceOrderStatus(index, nextStatus) {
-      baristaOrders[index].status = nextStatus;
+    function renderBaristaQueue() {
+      const queueDiv = document.getElementById('barista-queue');
+      const baristaVisibleOrders = orders.filter(o => o.status !== 'Grace Window' && o.status !== 'Canceled');
 
-      if (nextStatus === 'Completed') {
-        loyaltyStamps++;
-        updateLoyaltyBanner();
+      if (baristaVisibleOrders.length === 0) {
+        queueDiv.innerHTML = `<p style="color: #90a4ae; font-style: italic;">No locked orders in barista queue yet.</p>`;
+        return;
       }
 
-      if (activeOrder && activeOrder.id === baristaOrders[index].id) {
-        activeOrder.status = nextStatus;
-        renderCustomerOrderStatus();
-      }
-      renderBaristaQueue();
+      queueDiv.innerHTML = baristaVisibleOrders.map(order => {
+        let actionBtn = '';
+        if (order.status === 'Received') {
+          actionBtn = `<button class="barista-btn" onclick="advanceOrderStatus('${order.id}', 'Preparing')">Start Preparing</button>`;
+        } else if (order.status === 'Preparing') {
+          actionBtn = `<button class="barista-btn" onclick="advanceOrderStatus('${order.id}', 'Ready')">Mark as Ready</button>`;
+        } else if (order.status === 'Ready') {
+          actionBtn = `<button class="barista-btn" onclick="advanceOrderStatus('${order.id}', 'Completed')">Complete Order</button>`;
+        }
+
+        const delayBtn = (order.status !== 'Completed' && !order.delayedBonusGiven)
+          ? `<button class="delay-btn" onclick="simulateDelayCompensation('${order.id}')">Simulate >5m Delay (+1 Stamp)</button>`
+          : '';
+
+        const arrivalBadge = order.arrived
+          ? `<span class="arrival-pill">CUSTOMER ARRIVED AT CAR!</span>`
+          : '';
+
+        const itemsListHtml = order.items.map(i =>
+          `<li><strong>${i.name}</strong> (${i.size}, ${i.milk}, ${i.sugar}) — Notes: <em>${i.notes}</em></li>`
+        ).join('');
+
+        return `
+          <div class="ticket-item ${order.arrived ? 'curbside-alert' : ''}">
+            <div>
+              <strong>Order #${order.id}</strong> (${order.items.length} item${order.items.length > 1 ? 's' : ''})
+              <span class="status-pill">${order.status}</span>
+              ${arrivalBadge}
+            </div>
+            <ul style="margin: 8px 0; padding-left: 20px; font-size: 13px; color: #eceff1;">
+              ${itemsListHtml}
+            </ul>
+            <div style="font-size: 13px; color: #b0bec5; margin-bottom: 6px;">
+              Pickup: <strong>${order.pickupMethod}</strong> ${order.carInfo ? '— ' + order.carInfo : ''}
+            </div>
+            ${actionBtn}
+            ${delayBtn}
+          </div>
+        `;
+      }).join('');
     }
 
     function updateLoyaltyBanner() {
       const banner = document.getElementById('loyalty-display');
       if (loyaltyStamps >= 5) {
-        banner.innerText = `Loyalty Stamps: ${loyaltyStamps} / 5 — 1 Free Drink Voucher Unlocked!`;
+        banner.innerText = `Loyalty Stamps: ${loyaltyStamps} / 5 — Free Drink Voucher Ready!`;
       } else {
-        banner.innerText = `Loyalty Stamps: ${loyaltyStamps} / 5 (${5 - loyaltyStamps} more cup for a Free Drink!)`;
+        banner.innerText = `Loyalty Stamps: ${loyaltyStamps} / 5 (${5 - loyaltyStamps} more cup${5 - loyaltyStamps === 1 ? '' : 's'} for a Free Drink!)`;
       }
     }
+
+    renderMenu();
   </script>
 
 </body>
