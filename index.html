@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cOFe - Full Interactive Prototype (Release 1)</title>
+  <title>cOFe - Smart Pre-Order & Pickup Prototype</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -19,7 +19,7 @@
       padding: 20px;
       border-radius: 12px;
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
     header h1 { margin: 0; font-size: 28px; }
     header p { margin: 5px 0 0; color: #d7ccc8; font-size: 14px; }
@@ -54,6 +54,32 @@
       background: #c62828;
       border-color: #ffcdd2;
     }
+    .branch-bar {
+      max-width: 960px;
+      margin: 0 auto 20px;
+      background: #efebe9;
+      border: 1px solid #d7ccc8;
+      padding: 10px 16px;
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .crowd-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: bold;
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+    .crowd-pill.busy {
+      background: #ffebee;
+      color: #c62828;
+    }
     .container {
       max-width: 960px;
       margin: 0 auto 20px;
@@ -64,7 +90,7 @@
     }
     .two-col {
       display: grid;
-      grid-template-columns: 1.2fr 1fr;
+      grid-template-columns: 1.15fr 1fr;
       gap: 20px;
       max-width: 960px;
       margin: 0 auto 20px;
@@ -103,11 +129,31 @@
       padding: 4px 10px;
       font-size: 12px;
     }
+    .category-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      width: auto;
+      margin: 0;
+      padding: 7px 14px;
+      border-radius: 20px;
+      background: #efebe9;
+      color: #3e2723;
+      font-size: 13px;
+      border: 1px solid #d7ccc8;
+    }
+    .tab-btn.active-tab {
+      background: #3e2723;
+      color: #fff;
+      border-color: #3e2723;
+    }
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 12px;
-      margin-top: 12px;
     }
     .card {
       border: 2px solid #e0d6cc;
@@ -116,7 +162,6 @@
       background: #fdfbf9;
       cursor: pointer;
       transition: 0.2s;
-      position: relative;
     }
     .card:hover:not(.disabled) {
       border-color: #6d4c41;
@@ -131,7 +176,7 @@
       cursor: not-allowed;
       background: #eeeeee;
     }
-    .card h3 { margin: 0 0 8px; font-size: 16px; }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
     .badge {
       display: inline-block;
       font-size: 11px;
@@ -140,6 +185,8 @@
       margin-right: 4px;
       margin-bottom: 4px;
     }
+    .drink-tag { background: #e3f2fd; color: #0d47a1; font-weight: bold; }
+    .food-tag { background: #f3e5f5; color: #6a1b9a; font-weight: bold; }
     .caffeine { background: #efebe9; color: #4e342e; }
     .allergen { background: #ffebee; color: #c62828; }
     .safe { background: #e8f5e9; color: #2e7d32; }
@@ -151,7 +198,7 @@
       color: #b71c1c;
       padding: 12px;
       border-radius: 6px;
-      margin-top: 12px;
+      margin-bottom: 12px;
       font-size: 14px;
     }
     .form-group { margin-bottom: 12px; }
@@ -162,6 +209,33 @@
       border: 1px solid #ccc;
       border-radius: 8px;
       font-size: 14px;
+    }
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #f5f5f5;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      margin: 0;
+      border-radius: 6px;
+      font-size: 16px;
+      line-height: 1;
+    }
+    .mini-qty-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      margin: 0 4px;
+      border-radius: 5px;
+      font-size: 14px;
+      background: #5d4037;
     }
     .btn-row { display: flex; gap: 10px; }
     button {
@@ -199,16 +273,17 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px;
+      padding: 10px 6px;
       border-bottom: 1px solid #eee;
       font-size: 14px;
+      gap: 10px;
     }
     .remove-link {
       color: #c62828;
       cursor: pointer;
       font-weight: bold;
       font-size: 13px;
-      margin-left: 10px;
+      margin-left: 8px;
     }
     .redeem-box {
       background: #e8f5e9;
@@ -216,7 +291,12 @@
       padding: 10px 12px;
       border-radius: 8px;
       margin: 12px 0;
-      font-size: 14px;
+      font-size: 13px;
+    }
+    .redeem-box.ineligible {
+      background: #fff3e0;
+      border-color: #ffb74d;
+      color: #e65100;
     }
     .car-box {
       background: #f5f5f5;
@@ -292,9 +372,25 @@
       border-radius: 6px;
     }
     .stock-toggle.out { background: #b71c1c; }
+    #toast-msg {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #2e7d32;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 999;
+    }
   </style>
 </head>
 <body>
+
+  <div id="toast-msg"></div>
 
   <header>
     <h1>cOFe</h1>
@@ -309,60 +405,58 @@
     </div>
   </header>
 
+  <div class="branch-bar">
+    <div>
+      <strong>Branch:</strong> Istanbul Aydın Campus —
+      <span class="crowd-pill" id="crowd-badge">Quiet: 8 / 18 Seats Available (~2 min prep)</span>
+    </div>
+    <button class="tab-btn" onclick="toggleCrowdSimulation()">Toggle Crowd Level</button>
+  </div>
+
   <div class="container">
     <h2>1. Menu & Saved Favorites</h2>
 
     <div class="favorites-bar">
       <strong>Top 2 Saved Favorites (1-Tap Reorder):</strong>
       <div id="favorites-list" style="margin-top: 6px;">
-        <span style="font-size: 13px; color: #6d4c41;">No saved favorites yet. Customize any drink below and save up to 2!</span>
+        <span style="font-size: 13px; color: #6d4c41;">No saved favorites yet. Customize any item below and save up to 2!</span>
       </div>
     </div>
 
     <div id="cutoff-warning" class="warning-banner" style="display: none;"></div>
+
+    <div class="category-tabs">
+      <button class="tab-btn active-tab" onclick="filterCategory('all', this)">All Items</button>
+      <button class="tab-btn" onclick="filterCategory('drink', this)">Coffee & Drinks</button>
+      <button class="tab-btn" onclick="filterCategory('dessert', this)">Desserts</button>
+      <button class="tab-btn" onclick="filterCategory('grab', this)">Grab & Go</button>
+    </div>
 
     <div class="menu-grid" id="menu-grid"></div>
   </div>
 
   <div class="two-col">
     <div class="container">
-      <h2>2. Customize Drink</h2>
+      <h2 id="customize-heading">2. Customize Item</h2>
       <p id="selected-item-label" style="font-weight: bold; color: #5d4037;">
         Select an available item from the menu above.
       </p>
 
       <div id="customize-fields" style="display: none;">
-        <div class="form-group">
-          <label>Cup Size</label>
-          <select id="size">
-            <option value="Small" data-extra="0">Small (+0 TRY)</option>
-            <option value="Medium" data-extra="10" selected>Medium (+10 TRY)</option>
-            <option value="Large" data-extra="20">Large (+20 TRY)</option>
-          </select>
-        </div>
+        <div id="dynamic-options"></div>
 
         <div class="form-group">
-          <label>Milk Type</label>
-          <select id="milk">
-            <option value="Regular Milk">Regular Milk</option>
-            <option value="Oat Milk">Oat Milk</option>
-            <option value="Almond Milk">Almond Milk</option>
-            <option value="No Milk">No Milk</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Sugar Level</label>
-          <select id="sugar">
-            <option value="Normal Sugar">Normal Sugar</option>
-            <option value="Less Sugar">Less Sugar</option>
-            <option value="No Sugar">No Sugar</option>
-          </select>
+          <label>Quantity</label>
+          <div class="qty-control">
+            <button type="button" class="qty-btn" onclick="changeFormQty(-1)">-</button>
+            <strong id="form-qty-val">1</strong>
+            <button type="button" class="qty-btn" onclick="changeFormQty(1)">+</button>
+          </div>
         </div>
 
         <div class="form-group">
           <label>Extra Notes for Barista</label>
-          <input type="text" id="notes" placeholder="e.g., Extra hot, light ice..." />
+          <input type="text" id="notes" placeholder="e.g., Extra hot, light ice, napkin..." />
         </div>
 
         <div class="btn-row">
@@ -375,18 +469,13 @@
     <div class="container">
       <h2>3. Your Order Cart & Checkout</h2>
       <div id="cart-items">
-        <p style="color: #757575; font-size: 14px;">Your cart is empty. Add one or more drinks to order.</p>
+        <p style="color: #757575; font-size: 14px;">Your cart is empty. Add drinks or desserts to order.</p>
       </div>
 
       <div id="checkout-section" style="display: none;">
         <div id="cart-summary" style="margin-top: 12px; font-size: 14px; line-height: 1.6;"></div>
 
-        <div id="redeem-section" class="redeem-box" style="display: none;">
-          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 0;">
-            <input type="checkbox" id="use-loyalty-checkbox" onchange="renderCart()" />
-            <span id="redeem-label">Redeem 5 Loyalty Stamps for 1 Free Drink</span>
-          </label>
-        </div>
+        <div id="redeem-section" class="redeem-box" style="display: none;"></div>
 
         <div class="form-group" style="margin-top: 12px;">
           <label>Pickup Method</label>
@@ -424,25 +513,126 @@
     </p>
     <div class="stock-controls" id="barista-stock-controls"></div>
     <div id="barista-queue">
-      <p style="color: #90a4ae; font-style: italic;">No active orders in queue yet.</p>
+      <p style="color: #90a4ae; font-style: italic;">No locked orders in barista queue yet.</p>
     </div>
   </div>
 
   <script>
     const menuItems = [
-      { id: 1, name: 'Espresso', basePrice: 70, caffeine: 63, allergens: 'None', requiresMachine: true, inStock: true },
-      { id: 2, name: 'Iced Oat Latte', basePrice: 95, caffeine: 75, allergens: 'Milk / Oats', requiresMachine: true, inStock: true },
-      { id: 3, name: 'Coffee of the Day', basePrice: 65, caffeine: 120, allergens: 'None', requiresMachine: false, inStock: true },
-      { id: 4, name: 'Chocolate Cake', basePrice: 110, caffeine: 10, allergens: 'Milk, Gluten', requiresMachine: false, inStock: true },
-      { id: 5, name: 'Bottled Water', basePrice: 25, caffeine: 0, allergens: 'None', requiresMachine: false, inStock: true }
+      {
+        id: 1,
+        name: 'Espresso',
+        category: 'drink',
+        style: 'espresso',
+        isDrink: true,
+        basePrice: 70,
+        caffeine: 63,
+        allergens: 'None',
+        requiresMachine: true,
+        inStock: true
+      },
+      {
+        id: 2,
+        name: 'Iced Oat Latte',
+        category: 'drink',
+        style: 'milk_drink',
+        isDrink: true,
+        basePrice: 95,
+        caffeine: 75,
+        allergens: 'Oats',
+        requiresMachine: true,
+        inStock: true
+      },
+      {
+        id: 3,
+        name: 'Spanish Latte',
+        category: 'drink',
+        style: 'milk_drink',
+        isDrink: true,
+        basePrice: 105,
+        caffeine: 75,
+        allergens: 'Milk',
+        requiresMachine: true,
+        inStock: true
+      },
+      {
+        id: 4,
+        name: 'Coffee of the Day',
+        category: 'drink',
+        style: 'black_coffee',
+        isDrink: true,
+        basePrice: 65,
+        caffeine: 120,
+        allergens: 'None',
+        requiresMachine: false,
+        inStock: true
+      },
+      {
+        id: 5,
+        name: 'Chocolate Cake',
+        category: 'dessert',
+        style: 'dessert',
+        isDrink: false,
+        basePrice: 110,
+        caffeine: 10,
+        allergens: 'Milk, Gluten',
+        requiresMachine: false,
+        inStock: true
+      },
+      {
+        id: 6,
+        name: 'Bottled Water',
+        category: 'grab',
+        style: 'water',
+        isDrink: false,
+        basePrice: 25,
+        caffeine: 0,
+        allergens: 'None',
+        requiresMachine: false,
+        inStock: true
+      }
     ];
 
+    let currentCategory = 'all';
     let isClosingSoon = false;
+    let isBusyHour = false;
     let selectedMenuItem = null;
+    let formQty = 1;
     let cart = [];
     let favorites = [];
     let orders = [];
     let loyaltyStamps = 5;
+    let redeemVoucherChecked = false;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-msg');
+      toast.innerText = msg;
+      toast.style.display = 'block';
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.style.display = 'none';
+      }, 2400);
+    }
+
+    function toggleCrowdSimulation() {
+      isBusyHour = !isBusyHour;
+      const badge = document.getElementById('crowd-badge');
+      if (isBusyHour) {
+        badge.classList.add('busy');
+        badge.innerText = 'Busy Hour: 1 / 18 Seats Left (~4-5 min prep)';
+      } else {
+        badge.classList.remove('busy');
+        badge.innerText = 'Quiet: 8 / 18 Seats Available (~2 min prep)';
+      }
+      renderCart();
+    }
+
+    function filterCategory(cat, btnEl) {
+      currentCategory = cat;
+      document.querySelectorAll('.category-tabs .tab-btn').forEach(b => b.classList.remove('active-tab'));
+      btnEl.classList.add('active-tab');
+      renderMenu();
+    }
 
     function toggleClosingCutoff() {
       isClosingSoon = !isClosingSoon;
@@ -469,10 +659,18 @@
 
     function renderMenu() {
       const grid = document.getElementById('menu-grid');
-      grid.innerHTML = menuItems.map(item => {
+      const filtered = currentCategory === 'all'
+        ? menuItems
+        : menuItems.filter(m => m.category === currentCategory);
+
+      grid.innerHTML = filtered.map(item => {
         const blockedByClosing = isClosingSoon && item.requiresMachine;
         const disabled = !item.inStock || blockedByClosing;
         const isActive = selectedMenuItem && selectedMenuItem.id === item.id;
+
+        const typeBadge = item.isDrink
+          ? `<span class="badge drink-tag">Drink • Earns Stamp</span>`
+          : `<span class="badge food-tag">${item.category === 'dessert' ? 'Dessert' : 'Grab & Go'} • No Stamp</span>`;
 
         let statusBadge = '';
         if (!item.inStock) {
@@ -488,6 +686,7 @@
         return `
           <div class="card ${disabled ? 'disabled' : ''} ${isActive ? 'active' : ''}" onclick="selectMenuItem(${item.id})">
             <h3>${item.name}</h3>
+            ${typeBadge}
             ${statusBadge}
             <span class="badge caffeine">Caffeine: ${item.caffeine} mg</span>
             <span class="badge ${allergenClass}">Allergens: ${item.allergens}</span>
@@ -508,59 +707,228 @@
       }
 
       selectedMenuItem = item;
-      document.getElementById('selected-item-label').innerText = `Customizing: ${item.name} (Base: ${item.basePrice} TRY)`;
+      formQty = 1;
+      document.getElementById('form-qty-val').innerText = formQty;
+
+      const heading = document.getElementById('customize-heading');
+      if (item.category === 'dessert') {
+        heading.innerText = '2. Customize Dessert';
+      } else if (item.category === 'grab') {
+        heading.innerText = '2. Select Grab & Go Options';
+      } else {
+        heading.innerText = '2. Customize Drink';
+      }
+
+      document.getElementById('selected-item-label').innerText = `Selected: ${item.name} (Base: ${item.basePrice} TRY)`;
+      renderDynamicOptions(item);
       document.getElementById('customize-fields').style.display = 'block';
       renderMenu();
     }
 
+    function renderDynamicOptions(item) {
+      const container = document.getElementById('dynamic-options');
+
+      if (item.style === 'espresso') {
+        container.innerHTML = `
+          <div class="form-group">
+            <label>Espresso Shot</label>
+            <select id="opt-size">
+              <option value="Single Shot" data-extra="0">Single Shot (+0 TRY)</option>
+              <option value="Double Shot" data-extra="20">Double Shot (+20 TRY)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sugar Level (Pure Espresso — No Milk Added)</label>
+            <select id="opt-sugar">
+              <option value="No Sugar" selected>No Sugar</option>
+              <option value="Less Sugar">Less Sugar</option>
+              <option value="Normal Sugar">Normal Sugar</option>
+            </select>
+          </div>
+        `;
+      } else if (item.style === 'black_coffee') {
+        container.innerHTML = `
+          <div class="form-group">
+            <label>Cup Size</label>
+            <select id="opt-size">
+              <option value="Small" data-extra="0">Small (+0 TRY)</option>
+              <option value="Medium" data-extra="10" selected>Medium (+10 TRY)</option>
+              <option value="Large" data-extra="20">Large (+20 TRY)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Temperature</label>
+            <select id="opt-temp">
+              <option value="Hot" selected>Hot</option>
+              <option value="Iced">Iced</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sugar Level (Black Brewed Coffee)</label>
+            <select id="opt-sugar">
+              <option value="No Sugar" selected>No Sugar</option>
+              <option value="Less Sugar">Less Sugar</option>
+              <option value="Normal Sugar">Normal Sugar</option>
+            </select>
+          </div>
+        `;
+      } else if (item.style === 'milk_drink') {
+        const defaultMilk = item.name.includes('Oat') ? 'Oat Milk' : 'Regular Milk';
+        container.innerHTML = `
+          <div class="form-group">
+            <label>Cup Size</label>
+            <select id="opt-size">
+              <option value="Small" data-extra="0">Small (+0 TRY)</option>
+              <option value="Medium" data-extra="10" selected>Medium (+10 TRY)</option>
+              <option value="Large" data-extra="20">Large (+20 TRY)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Milk Type</label>
+            <select id="opt-milk">
+              <option value="Regular Milk" ${defaultMilk === 'Regular Milk' ? 'selected' : ''}>Regular Milk</option>
+              <option value="Oat Milk" ${defaultMilk === 'Oat Milk' ? 'selected' : ''}>Oat Milk</option>
+              <option value="Almond Milk">Almond Milk</option>
+              <option value="Lactose-Free Milk">Lactose-Free Milk</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ice / Temperature</label>
+            <select id="opt-temp">
+              <option value="Normal Ice" selected>Normal Ice</option>
+              <option value="Light Ice">Light Ice</option>
+              <option value="Hot">Hot</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sugar Level</label>
+            <select id="opt-sugar">
+              <option value="Normal Sugar">Normal Sugar</option>
+              <option value="Less Sugar">Less Sugar</option>
+              <option value="No Sugar">No Sugar</option>
+            </select>
+          </div>
+        `;
+      } else if (item.style === 'dessert') {
+        container.innerHTML = `
+          <div class="form-group">
+            <label>Serving Preference</label>
+            <select id="opt-serve">
+              <option value="Serve Warmed">Serve Warmed (20 sec)</option>
+              <option value="Room Temperature" selected>Room Temperature</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Cutlery & Napkins</label>
+            <select id="opt-cutlery">
+              <option value="With Fork & Napkin" selected>Include Fork & Napkin</option>
+              <option value="No Cutlery">No Cutlery Needed</option>
+            </select>
+          </div>
+        `;
+      } else if (item.style === 'water') {
+        container.innerHTML = `
+          <div class="form-group">
+            <label>Bottle Temperature</label>
+            <select id="opt-temp">
+              <option value="Chilled (Cold)" selected>Chilled (Cold)</option>
+              <option value="Room Temperature">Room Temperature</option>
+            </select>
+          </div>
+        `;
+      }
+    }
+
+    function changeFormQty(delta) {
+      formQty = Math.max(1, Math.min(10, formQty + delta));
+      document.getElementById('form-qty-val').innerText = formQty;
+    }
+
     function buildCustomizedItem() {
-      const sizeSelect = document.getElementById('size');
-      const size = sizeSelect.value;
-      const extraPrice = Number(sizeSelect.options[sizeSelect.selectedIndex].dataset.extra);
-      const milk = document.getElementById('milk').value;
-      const sugar = document.getElementById('sugar').value;
+      let extraPrice = 0;
+      const detailsParts = [];
+
+      const sizeEl = document.getElementById('opt-size');
+      if (sizeEl) {
+        extraPrice = Number(sizeEl.options[sizeEl.selectedIndex].dataset.extra || 0);
+        detailsParts.push(sizeEl.value);
+      }
+      const milkEl = document.getElementById('opt-milk');
+      if (milkEl) detailsParts.push(milkEl.value);
+
+      const tempEl = document.getElementById('opt-temp');
+      if (tempEl) detailsParts.push(tempEl.value);
+
+      const sugarEl = document.getElementById('opt-sugar');
+      if (sugarEl) detailsParts.push(sugarEl.value);
+
+      const serveEl = document.getElementById('opt-serve');
+      if (serveEl) detailsParts.push(serveEl.value);
+
+      const cutleryEl = document.getElementById('opt-cutlery');
+      if (cutleryEl) detailsParts.push(cutleryEl.value);
+
       const notes = document.getElementById('notes').value.trim() || 'None';
+      const summary = detailsParts.join(', ');
 
       return {
         menuId: selectedMenuItem.id,
         name: selectedMenuItem.name,
+        isDrink: selectedMenuItem.isDrink,
         requiresMachine: selectedMenuItem.requiresMachine,
         caffeine: selectedMenuItem.caffeine,
-        size,
-        milk,
-        sugar,
-        notes,
-        unitPrice: selectedMenuItem.basePrice + extraPrice
+        summary: summary,
+        notes: notes,
+        unitPrice: selectedMenuItem.basePrice + extraPrice,
+        qty: formQty
       };
     }
 
     function addCurrentToCart() {
       if (!selectedMenuItem) return;
       const customItem = buildCustomizedItem();
-      cart.push(customItem);
+
+      const existing = cart.find(c =>
+        c.menuId === customItem.menuId &&
+        c.summary === customItem.summary &&
+        c.notes === customItem.notes
+      );
+
+      if (existing) {
+        existing.qty += customItem.qty;
+      } else {
+        cart.push(customItem);
+      }
+
       document.getElementById('notes').value = '';
+      formQty = 1;
+      document.getElementById('form-qty-val').innerText = 1;
       renderCart();
+      showToast(`Added ${customItem.qty}x ${customItem.name} to cart!`);
     }
 
     function saveCurrentToFavorites() {
       if (!selectedMenuItem) return;
       if (favorites.length >= 2) {
-        alert('You can save up to 2 favorite orders (F-14). Remove one first to replace it.');
+        alert('You can save up to 2 favorite items (F-14). Remove one first to replace it.');
         return;
       }
-      favorites.push(buildCustomizedItem());
+      const favItem = buildCustomizedItem();
+      favItem.qty = 1;
+      favorites.push(favItem);
       renderFavorites();
+      showToast(`Saved ${favItem.name} to Favorites!`);
     }
 
     function renderFavorites() {
       const favDiv = document.getElementById('favorites-list');
       if (favorites.length === 0) {
-        favDiv.innerHTML = `<span style="font-size: 13px; color: #6d4c41;">No saved favorites yet. Customize any drink below and save up to 2!</span>`;
+        favDiv.innerHTML = `<span style="font-size: 13px; color: #6d4c41;">No saved favorites yet. Customize any item below and save up to 2!</span>`;
         return;
       }
       favDiv.innerHTML = favorites.map((fav, idx) => `
         <span class="fav-chip">
-          <strong>${fav.name}</strong> (${fav.size}, ${fav.milk})
+          <strong>${fav.name}</strong> (${fav.summary})
           <button onclick="addFavoriteToCart(${idx})">+ Add</button>
           <span class="remove-link" onclick="removeFavorite(${idx})">×</span>
         </span>
@@ -574,13 +942,31 @@
         alert(`${fav.name} is currently unavailable.`);
         return;
       }
-      cart.push({ ...fav });
+      const existing = cart.find(c =>
+        c.menuId === fav.menuId &&
+        c.summary === fav.summary &&
+        c.notes === fav.notes
+      );
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...fav, qty: 1 });
+      }
       renderCart();
+      showToast(`Added favorite: ${fav.name}`);
     }
 
     function removeFavorite(idx) {
       favorites.splice(idx, 1);
       renderFavorites();
+    }
+
+    function updateCartQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      renderCart();
     }
 
     function removeFromCart(idx) {
@@ -594,15 +980,20 @@
         method === 'Curbside Car Pickup' ? 'block' : 'none';
     }
 
+    function toggleRedeemVoucher(checked) {
+      redeemVoucherChecked = checked;
+      renderCart();
+    }
+
     function renderCart() {
       const cartDiv = document.getElementById('cart-items');
       const checkoutSec = document.getElementById('checkout-section');
       const redeemSec = document.getElementById('redeem-section');
-      const useLoyaltyCheckbox = document.getElementById('use-loyalty-checkbox');
 
       if (cart.length === 0) {
-        cartDiv.innerHTML = `<p style="color: #757575; font-size: 14px;">Your cart is empty. Add one or more drinks to order.</p>`;
+        cartDiv.innerHTML = `<p style="color: #757575; font-size: 14px;">Your cart is empty. Add drinks or desserts to order.</p>`;
         checkoutSec.style.display = 'none';
+        redeemVoucherChecked = false;
         return;
       }
 
@@ -610,39 +1001,67 @@
 
       cartDiv.innerHTML = cart.map((item, idx) => `
         <div class="cart-item">
-          <div>
-            <strong>${idx + 1}. ${item.name}</strong> (${item.size}, ${item.milk}, ${item.sugar})<br>
-            <span style="font-size: 12px; color: #6d4c41;">Notes: ${item.notes} | Caffeine: ${item.caffeine} mg</span>
+          <div style="flex: 1;">
+            <strong>${item.name}</strong> <span style="font-size:11px; color:#5d4037;">[${item.isDrink ? 'Drink' : 'Food/Water'}]</span><br>
+            <span style="font-size: 12px; color: #6d4c41;">${item.summary}</span><br>
+            <span style="font-size: 11px; color: #757575;">Notes: ${item.notes} | ${item.caffeine * item.qty} mg caffeine</span>
           </div>
-          <div>
-            <strong>${item.unitPrice} TRY</strong>
-            <span class="remove-link" onclick="removeFromCart(${idx})">Remove</span>
+          <div style="text-align: right;">
+            <div>
+              <button type="button" class="mini-qty-btn" onclick="updateCartQty(${idx}, -1)">-</button>
+              <strong>${item.qty}</strong>
+              <button type="button" class="mini-qty-btn" onclick="updateCartQty(${idx}, 1)">+</button>
+            </div>
+            <div style="margin-top: 4px;">
+              <strong>${item.unitPrice * item.qty} TRY</strong>
+              <span class="remove-link" onclick="removeFromCart(${idx})">Remove</span>
+            </div>
           </div>
         </div>
       `).join('');
 
-      const subtotal = cart.reduce((sum, item) => sum + item.unitPrice, 0);
-      const totalCaffeine = cart.reduce((sum, item) => sum + item.caffeine, 0);
-      const maxDrinkPrice = Math.max(...cart.map(item => item.unitPrice));
+      const subtotal = cart.reduce((sum, item) => sum + (item.unitPrice * item.qty), 0);
+      const totalCaffeine = cart.reduce((sum, item) => sum + (item.caffeine * item.qty), 0);
+      const totalUnits = cart.reduce((sum, item) => sum + item.qty, 0);
 
+      // Loyalty voucher applies ONLY to Drinks (never Desserts or Bottled Water)
+      const eligibleDrinks = cart.filter(item => item.isDrink);
       let discount = 0;
+
       if (loyaltyStamps >= 5) {
         redeemSec.style.display = 'block';
-        document.getElementById('redeem-label').innerText = `Redeem 5 Loyalty Stamps for 1 Free Drink (-${maxDrinkPrice} TRY)`;
-        if (useLoyaltyCheckbox.checked) {
-          discount = maxDrinkPrice;
+        if (eligibleDrinks.length > 0) {
+          const maxDrinkPrice = Math.max(...eligibleDrinks.map(d => d.unitPrice));
+          redeemSec.classList.remove('ineligible');
+          redeemSec.innerHTML = `
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 0;">
+              <input type="checkbox" ${redeemVoucherChecked ? 'checked' : ''} onchange="toggleRedeemVoucher(this.checked)" />
+              <span>Redeem 5 Loyalty Stamps for <strong>1 Free Drink (-${maxDrinkPrice} TRY)</strong><br>
+              <small style="color:#2e7d32;">Applies to drinks only (desserts & water excluded).</small></span>
+            </label>
+          `;
+          if (redeemVoucherChecked) {
+            discount = maxDrinkPrice;
+          }
+        } else {
+          redeemVoucherChecked = false;
+          redeemSec.classList.add('ineligible');
+          redeemSec.innerHTML = `
+            <strong>Free Drink Voucher Ready (5/5 Stamps):</strong> Add a drink to your cart to redeem. (Desserts & water are not eligible for the free drink reward.)
+          `;
         }
       } else {
         redeemSec.style.display = 'none';
-        useLoyaltyCheckbox.checked = false;
+        redeemVoucherChecked = false;
       }
 
       const finalTotal = subtotal - discount;
       const activeQueueCount = orders.filter(o => o.status === 'Received' || o.status === 'Preparing').length;
-      const estPrepMins = Math.min(5, 2 + activeQueueCount);
+      const basePrep = isBusyHour ? 4 : 2;
+      const estPrepMins = Math.min(5, basePrep + activeQueueCount);
 
       document.getElementById('cart-summary').innerHTML = `
-        Items: <strong>${cart.length}</strong> | Total Caffeine: <strong>${totalCaffeine} mg</strong><br>
+        Total Items: <strong>${totalUnits}</strong> | Total Caffeine: <strong>${totalCaffeine} mg</strong><br>
         Estimated Prep Time: <strong>~${estPrepMins} mins</strong><br>
         Subtotal: ${subtotal} TRY ${discount > 0 ? `<span style="color:#2e7d32;">(Free Drink Discount: -${discount} TRY)</span>` : ''}<br>
         <span style="font-size: 16px;">Total to Pay: <strong>${finalTotal} TRY</strong></span>
@@ -668,9 +1087,10 @@
         return;
       }
 
-      const redeemedFreeDrink = loyaltyStamps >= 5 && document.getElementById('use-loyalty-checkbox').checked;
-      const subtotal = cart.reduce((sum, item) => sum + item.unitPrice, 0);
-      const discount = redeemedFreeDrink ? Math.max(...cart.map(item => item.unitPrice)) : 0;
+      const eligibleDrinks = cart.filter(item => item.isDrink);
+      const redeemedFreeDrink = loyaltyStamps >= 5 && redeemVoucherChecked && eligibleDrinks.length > 0;
+      const subtotal = cart.reduce((sum, item) => sum + (item.unitPrice * item.qty), 0);
+      const discount = redeemedFreeDrink ? Math.max(...eligibleDrinks.map(d => d.unitPrice)) : 0;
       const finalPaid = subtotal - discount;
 
       if (redeemedFreeDrink) {
@@ -678,11 +1098,12 @@
         updateLoyaltyBanner();
       }
 
-      const paidDrinksCount = Math.max(0, cart.length - (redeemedFreeDrink ? 1 : 0));
+      const totalDrinksCount = eligibleDrinks.reduce((sum, d) => sum + d.qty, 0);
+      const paidDrinksCount = Math.max(0, totalDrinksCount - (redeemedFreeDrink ? 1 : 0));
 
       const newOrder = {
         id: 'COFE-' + Math.floor(100 + Math.random() * 900),
-        items: [...cart],
+        items: cart.map(i => ({ ...i })),
         paidAmount: finalPaid,
         paidDrinksCount: paidDrinksCount,
         redeemedFreeDrink: redeemedFreeDrink,
@@ -696,7 +1117,7 @@
       };
 
       cart = [];
-      document.getElementById('use-loyalty-checkbox').checked = false;
+      redeemVoucherChecked = false;
       renderCart();
 
       orders.unshift(newOrder);
@@ -723,6 +1144,7 @@
       if (order.redeemedFreeDrink) {
         loyaltyStamps += 5;
         updateLoyaltyBanner();
+        renderCart();
       }
       renderAllOrders();
     }
@@ -786,7 +1208,7 @@
     function renderCustomerOrders() {
       const listDiv = document.getElementById('customer-orders-list');
       listDiv.innerHTML = orders.map(order => {
-        const itemsSummary = order.items.map(i => `${i.name} (${i.size}, ${i.milk})`).join(' + ');
+        const itemsSummary = order.items.map(i => `${i.qty}x ${i.name} (${i.summary})`).join(' + ');
 
         if (order.status === 'Canceled') {
           return `
@@ -813,7 +1235,10 @@
         if (order.status === 'Ready') {
           pushHtml = `<div class="push-alert">Push Notification: Your order #${order.id} is READY for pickup!</div>`;
         } else if (order.status === 'Completed') {
-          pushHtml = `<div class="push-alert" style="background:#2e7d32;">Order #${order.id} Completed! +${order.paidDrinksCount} Loyalty Stamp(s) earned.</div>`;
+          const stampText = order.paidDrinksCount > 0
+            ? `+${order.paidDrinksCount} Loyalty Stamp(s) earned for paid drinks.`
+            : `Completed (no drink stamps earned on food/water-only order).`;
+          pushHtml = `<div class="push-alert" style="background:#2e7d32;">Order #${order.id} Completed! ${stampText}</div>`;
         }
 
         let delayHtml = order.delayedBonusGiven
@@ -868,13 +1293,13 @@
           : '';
 
         const itemsListHtml = order.items.map(i =>
-          `<li><strong>${i.name}</strong> (${i.size}, ${i.milk}, ${i.sugar}) — Notes: <em>${i.notes}</em></li>`
+          `<li><strong>${i.qty}x ${i.name}</strong> (${i.summary}) — Notes: <em>${i.notes}</em></li>`
         ).join('');
 
         return `
           <div class="ticket-item ${order.arrived ? 'curbside-alert' : ''}">
             <div>
-              <strong>Order #${order.id}</strong> (${order.items.length} item${order.items.length > 1 ? 's' : ''})
+              <strong>Order #${order.id}</strong>
               <span class="status-pill">${order.status}</span>
               ${arrivalBadge}
             </div>
@@ -896,7 +1321,7 @@
       if (loyaltyStamps >= 5) {
         banner.innerText = `Loyalty Stamps: ${loyaltyStamps} / 5 — Free Drink Voucher Ready!`;
       } else {
-        banner.innerText = `Loyalty Stamps: ${loyaltyStamps} / 5 (${5 - loyaltyStamps} more cup${5 - loyaltyStamps === 1 ? '' : 's'} for a Free Drink!)`;
+        banner.innerText = `Loyalty Stamps: ${loyaltyStamps} / 5 (${5 - loyaltyStamps} more drink${5 - loyaltyStamps === 1 ? '' : 's'} for a Free Drink!)`;
       }
     }
 
