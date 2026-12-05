@@ -22,6 +22,16 @@
     }
     header h1 { margin: 0; font-size: 28px; }
     header p { margin: 5px 0 0; color: #d7ccc8; font-size: 14px; }
+    .loyalty-banner {
+      background: #4e342e;
+      color: #ffe082;
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
     .container {
       max-width: 900px;
       margin: 0 auto 20px;
@@ -81,6 +91,13 @@
       font-size: 14px;
       box-sizing: border-box;
     }
+    .car-box {
+      background: #f5f5f5;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px dashed #9e9e9e;
+      margin-bottom: 12px;
+    }
     button {
       background-color: #3e2723;
       color: white;
@@ -96,6 +113,8 @@
     button:hover { background-color: #5d4037; }
     .cancel-btn { background-color: #c62828; }
     .cancel-btn:hover { background-color: #b71c1c; }
+    .arrive-btn { background-color: #0277bd; }
+    .arrive-btn:hover { background-color: #01579b; }
     .barista-btn {
       background-color: #ff9800;
       color: #212121;
@@ -140,10 +159,24 @@
       border-radius: 8px;
       margin-top: 12px;
     }
+    .ticket-item.curbside-alert {
+      border-left: 6px solid #00e5ff;
+      background: #2b3f4a;
+    }
     .status-pill {
       display: inline-block;
       background: #ffb74d;
       color: #212121;
+      font-weight: bold;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      margin-left: 8px;
+    }
+    .arrival-pill {
+      display: inline-block;
+      background: #00e5ff;
+      color: #00251a;
       font-weight: bold;
       padding: 2px 10px;
       border-radius: 12px;
@@ -157,6 +190,9 @@
   <header>
     <h1>cOFe</h1>
     <p>Mobile Pre-Order & Curbside Pickup Prototype (Release 1)</p>
+    <div class="loyalty-banner" id="loyalty-display">
+      Loyalty Stamps: 4 / 5 (1 more cup for a Free Drink!)
+    </div>
   </header>
 
   <div class="container">
@@ -195,7 +231,7 @@
   </div>
 
   <div class="container" id="customize-section" style="display: none;">
-    <h2>2. Customize & Prepay Online</h2>
+    <h2>2. Customize, Pickup & Prepay Online</h2>
     <p id="selected-item-label" style="font-weight: bold; color: #5d4037;"></p>
 
     <div class="form-group">
@@ -227,6 +263,25 @@
     </div>
 
     <div class="form-group">
+      <label>Pickup Method</label>
+      <select id="pickup-method" onchange="togglePickupFields()">
+        <option value="In-Store Pickup">In-Store Pickup</option>
+        <option value="Curbside Car Pickup">Curbside Car Pickup</option>
+      </select>
+    </div>
+
+    <div class="car-box" id="car-details" style="display: none;">
+      <div class="form-group">
+        <label>Car Plate Number</label>
+        <input type="text" id="car-plate" placeholder="e.g., 34 ABC 123" />
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label>Car Color</label>
+        <input type="text" id="car-color" placeholder="e.g., Black" />
+      </div>
+    </div>
+
+    <div class="form-group">
       <label>Extra Notes for Barista</label>
       <input type="text" id="notes" placeholder="e.g., Extra hot, light ice..." />
     </div>
@@ -249,6 +304,13 @@
     let graceTimer = null;
     let activeOrder = null;
     let baristaOrders = [];
+    let loyaltyStamps = 4;
+
+    function togglePickupFields() {
+      const method = document.getElementById('pickup-method').value;
+      document.getElementById('car-details').style.display =
+        method === 'Curbside Car Pickup' ? 'block' : 'none';
+    }
 
     function selectDrink(name, price, cardElement) {
       currentDrink = { name, price };
@@ -262,6 +324,16 @@
 
     function payOnline() {
       if (!currentDrink) return;
+
+      const pickupMethod = document.getElementById('pickup-method').value;
+      const carPlate = document.getElementById('car-plate').value.trim();
+      const carColor = document.getElementById('car-color').value.trim() || 'Unspecified color';
+
+      if (pickupMethod === 'Curbside Car Pickup' && !carPlate) {
+        alert('Please enter your car plate number for Curbside Pickup.');
+        return;
+      }
+
       if (graceTimer) clearInterval(graceTimer);
 
       const size = document.getElementById('size').value;
@@ -276,6 +348,9 @@
         price: currentDrink.price,
         details: `${size}, ${milk}, ${sugar}`,
         notes: notes,
+        pickupMethod: pickupMethod,
+        carInfo: pickupMethod === 'Curbside Car Pickup' ? `${carPlate} (${carColor})` : '',
+        arrived: false,
         status: 'Grace Window'
       };
 
@@ -286,7 +361,7 @@
         statusArea.innerHTML = `
           <div class="status-box grace-box">
             <strong>Payment Approved! Order #${activeOrder.id}</strong><br>
-            Item: ${activeOrder.name} (${activeOrder.details}) | Notes: ${activeOrder.notes}<br>
+            Item: ${activeOrder.name} (${activeOrder.details}) | Pickup: ${activeOrder.pickupMethod}<br>
             Grace window active: <strong><span id="timer-count">${secondsLeft}</span>s</strong> remaining to cancel.<br>
             <button class="cancel-btn" onclick="cancelOrder()">Cancel Order (Full Refund)</button>
           </div>
@@ -321,22 +396,40 @@
       `;
     }
 
+    function notifyArrival() {
+      if (!activeOrder) return;
+      activeOrder.arrived = true;
+      renderCustomerOrderStatus();
+      renderBaristaQueue();
+    }
+
     function renderCustomerOrderStatus() {
       if (!activeOrder) return;
       const statusArea = document.getElementById('order-status-area');
       let pushHtml = '';
+      let curbsideBtnHtml = '';
+
+      if (activeOrder.pickupMethod === 'Curbside Car Pickup' && activeOrder.status !== 'Completed') {
+        if (!activeOrder.arrived) {
+          curbsideBtnHtml = `<button class="arrive-btn" onclick="notifyArrival()">I Have Arrived (Send Car Alert to Barista)</button>`;
+        } else {
+          curbsideBtnHtml = `<div style="margin-top:8px; color:#01579b; font-weight:bold;">Curbside Arrival Alert Sent! Bringing order to ${activeOrder.carInfo}.</div>`;
+        }
+      }
 
       if (activeOrder.status === 'Ready') {
         pushHtml = `<div class="push-alert">Push Notification: Your order #${activeOrder.id} is READY for pickup!</div>`;
       } else if (activeOrder.status === 'Completed') {
-        pushHtml = `<div class="push-alert" style="background:#2e7d32;">Order #${activeOrder.id} Completed. Thank you for visiting cOFe!</div>`;
+        pushHtml = `<div class="push-alert" style="background:#2e7d32;">Order #${activeOrder.id} Completed! +1 Loyalty Stamp awarded.</div>`;
       }
 
       statusArea.innerHTML = `
         <div class="status-box locked-box">
           <strong>Order #${activeOrder.id} Locked & Sent to Barista!</strong><br>
+          Pickup: <strong>${activeOrder.pickupMethod}</strong> ${activeOrder.carInfo ? '— Car: ' + activeOrder.carInfo : ''}<br>
           Live Order Status: <strong>${activeOrder.status}</strong> (Est. prep time: ~5 mins)
           ${pushHtml}
+          ${curbsideBtnHtml}
         </div>
       `;
     }
@@ -358,11 +451,20 @@
           actionBtn = `<button class="barista-btn" onclick="advanceOrderStatus(${index}, 'Completed')">Complete Order</button>`;
         }
 
+        const arrivalBadge = order.arrived
+          ? `<span class="arrival-pill">CUSTOMER ARRIVED AT CAR!</span>`
+          : '';
+
         return `
-          <div class="ticket-item">
-            <div><strong>Order #${order.id}</strong> — ${order.name} <span class="status-pill">${order.status}</span></div>
+          <div class="ticket-item ${order.arrived ? 'curbside-alert' : ''}">
+            <div>
+              <strong>Order #${order.id}</strong> — ${order.name}
+              <span class="status-pill">${order.status}</span>
+              ${arrivalBadge}
+            </div>
             <div style="font-size: 14px; margin-top: 6px; color: #cfd8dc;">
-              Customization: ${order.details} | Notes: <strong>${order.notes}</strong>
+              Customization: ${order.details} | Notes: <strong>${order.notes}</strong><br>
+              Pickup: <strong>${order.pickupMethod}</strong> ${order.carInfo ? '— ' + order.carInfo : ''}
             </div>
             ${actionBtn}
           </div>
@@ -372,11 +474,26 @@
 
     function advanceOrderStatus(index, nextStatus) {
       baristaOrders[index].status = nextStatus;
+
+      if (nextStatus === 'Completed') {
+        loyaltyStamps++;
+        updateLoyaltyBanner();
+      }
+
       if (activeOrder && activeOrder.id === baristaOrders[index].id) {
         activeOrder.status = nextStatus;
         renderCustomerOrderStatus();
       }
       renderBaristaQueue();
+    }
+
+    function updateLoyaltyBanner() {
+      const banner = document.getElementById('loyalty-display');
+      if (loyaltyStamps >= 5) {
+        banner.innerText = `Loyalty Stamps: ${loyaltyStamps} / 5 — 1 Free Drink Voucher Unlocked!`;
+      } else {
+        banner.innerText = `Loyalty Stamps: ${loyaltyStamps} / 5 (${5 - loyaltyStamps} more cup for a Free Drink!)`;
+      }
     }
   </script>
 
