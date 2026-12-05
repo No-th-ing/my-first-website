@@ -24,7 +24,7 @@
     header p { margin: 5px 0 0; color: #d7ccc8; font-size: 14px; }
     .container {
       max-width: 900px;
-      margin: auto;
+      margin: 0 auto 20px;
       background: #fff;
       padding: 20px;
       border-radius: 12px;
@@ -32,15 +32,25 @@
     }
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 15px;
       margin-top: 15px;
     }
     .card {
-      border: 1px solid #e0d6cc;
+      border: 2px solid #e0d6cc;
       border-radius: 10px;
       padding: 15px;
       background: #fdfbf9;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .card:hover {
+      border-color: #6d4c41;
+      transform: translateY(-2px);
+    }
+    .card.active {
+      border-color: #3e2723;
+      background: #efebe9;
     }
     .card h3 { margin: 0 0 8px; }
     .badge {
@@ -55,6 +65,37 @@
     .allergen { background: #ffebee; color: #c62828; }
     .safe { background: #e8f5e9; color: #2e7d32; }
     .price { font-weight: bold; font-size: 16px; margin-top: 10px; color: #3e2723; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    button {
+      background-color: #3e2723;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+    button:hover { background-color: #5d4037; }
+    .success-box {
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      color: #1b5e20;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
   </style>
 </head>
 <body>
@@ -65,32 +106,32 @@
   </header>
 
   <div class="container">
-    <h2>1. Coffee Shop Menu</h2>
-    <p>Browse items with caffeine content and allergen tags:</p>
+    <h2>1. Select a Drink from the Menu</h2>
+    <p>Click any item below to customize and order:</p>
 
     <div class="menu-grid">
-      <div class="card">
+      <div class="card" onclick="selectDrink('Espresso', 70, this)">
         <h3>Espresso</h3>
         <span class="badge caffeine">Caffeine: 63 mg</span>
         <span class="badge safe">Allergens: None</span>
         <div class="price">70 TRY</div>
       </div>
 
-      <div class="card">
+      <div class="card" onclick="selectDrink('Iced Oat Latte', 95, this)">
         <h3>Iced Oat Latte</h3>
         <span class="badge caffeine">Caffeine: 75 mg</span>
         <span class="badge allergen">Allergens: Milk / Oats</span>
         <div class="price">95 TRY</div>
       </div>
 
-      <div class="card">
+      <div class="card" onclick="selectDrink('Coffee of the Day', 65, this)">
         <h3>Coffee of the Day (Ready)</h3>
         <span class="badge caffeine">Caffeine: 120 mg</span>
         <span class="badge safe">Allergens: None</span>
         <div class="price">65 TRY</div>
       </div>
 
-      <div class="card">
+      <div class="card" onclick="selectDrink('Chocolate Cake', 110, this)">
         <h3>Chocolate Cake (Ready)</h3>
         <span class="badge caffeine">Caffeine: 10 mg</span>
         <span class="badge allergen">Allergens: Milk, Gluten</span>
@@ -98,6 +139,81 @@
       </div>
     </div>
   </div>
+
+  <div class="container" id="customize-section" style="display: none;">
+    <h2>2. Customize & Prepay Online</h2>
+    <p id="selected-item-label" style="font-weight: bold; color: #5d4037;"></p>
+
+    <div class="form-group">
+      <label>Cup Size</label>
+      <select id="size">
+        <option value="Small">Small</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Large">Large</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Milk Type</label>
+      <select id="milk">
+        <option value="Regular Milk">Regular Milk</option>
+        <option value="Oat Milk">Oat Milk</option>
+        <option value="Almond Milk">Almond Milk</option>
+        <option value="No Milk">No Milk</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Sugar Level</label>
+      <select id="sugar">
+        <option value="Normal Sugar">Normal Sugar</option>
+        <option value="Less Sugar">Less Sugar</option>
+        <option value="No Sugar">No Sugar</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Extra Notes for Barista</label>
+      <input type="text" id="notes" placeholder="e.g., Extra hot, light ice..." />
+    </div>
+
+    <button onclick="payOnline()">Pay Online Now</button>
+
+    <div id="payment-result" class="success-box" style="display: none;"></div>
+  </div>
+
+  <script>
+    let currentDrink = null;
+
+    function selectDrink(name, price, cardElement) {
+      currentDrink = { name, price };
+
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      cardElement.classList.add('active');
+
+      document.getElementById('selected-item-label').innerText = `Selected: ${name} (${price} TRY)`;
+      document.getElementById('customize-section').style.display = 'block';
+      document.getElementById('payment-result').style.display = 'none';
+    }
+
+    function payOnline() {
+      if (!currentDrink) return;
+
+      const size = document.getElementById('size').value;
+      const milk = document.getElementById('milk').value;
+      const sugar = document.getElementById('sugar').value;
+      const notes = document.getElementById('notes').value || 'None';
+      const orderId = 'COFE-' + Math.floor(100 + Math.random() * 900);
+
+      const resultBox = document.getElementById('payment-result');
+      resultBox.style.display = 'block';
+      resultBox.innerHTML = `
+        <strong>Payment Approved! Order #${orderId}</strong><br>
+        Item: ${currentDrink.name} (${size}, ${milk}, ${sugar})<br>
+        Notes: ${notes} | Paid: ${currentDrink.price} TRY
+      `;
+    }
+  </script>
 
 </body>
 </html>
