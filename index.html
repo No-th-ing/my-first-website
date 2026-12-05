@@ -30,6 +30,12 @@
       border-radius: 12px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.06);
     }
+    .barista-panel {
+      background-color: #263238;
+      color: #eceff1;
+      border-top: 5px solid #ff9800;
+    }
+    .barista-panel h2 { color: #ffb74d; margin-top: 0; }
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -88,16 +94,21 @@
       margin-top: 10px;
     }
     button:hover { background-color: #5d4037; }
-    .cancel-btn {
-      background-color: #c62828;
-      margin-top: 10px;
-    }
+    .cancel-btn { background-color: #c62828; }
     .cancel-btn:hover { background-color: #b71c1c; }
+    .barista-btn {
+      background-color: #ff9800;
+      color: #212121;
+      width: auto;
+      padding: 8px 16px;
+      font-size: 14px;
+    }
+    .barista-btn:hover { background-color: #ffa726; }
     .status-box {
       padding: 15px;
       border-radius: 8px;
       margin-top: 15px;
-      line-height: 1.5;
+      line-height: 1.6;
     }
     .grace-box {
       background: #fff8e1;
@@ -113,6 +124,31 @@
       background: #ffebee;
       border: 1px solid #ef9a9a;
       color: #b71c1c;
+    }
+    .push-alert {
+      background: #1565c0;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .ticket-item {
+      background: #37474f;
+      border-left: 4px solid #ffb74d;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+    .status-pill {
+      display: inline-block;
+      background: #ffb74d;
+      color: #212121;
+      font-weight: bold;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      margin-left: 8px;
     }
   </style>
 </head>
@@ -200,10 +236,19 @@
     <div id="order-status-area"></div>
   </div>
 
+  <div class="container barista-panel">
+    <h2>3. Barista Tablet Queue (Shop Side)</h2>
+    <p style="font-size: 14px; color: #cfd8dc;">Paid orders appear here automatically after the 15-second grace window:</p>
+    <div id="barista-queue">
+      <p style="color: #90a4ae; font-style: italic;">No active orders in queue yet.</p>
+    </div>
+  </div>
+
   <script>
     let currentDrink = null;
     let graceTimer = null;
     let activeOrder = null;
+    let baristaOrders = [];
 
     function selectDrink(name, price, cardElement) {
       currentDrink = { name, price };
@@ -230,7 +275,8 @@
         name: currentDrink.name,
         price: currentDrink.price,
         details: `${size}, ${milk}, ${sugar}`,
-        notes: notes
+        notes: notes,
+        status: 'Grace Window'
       };
 
       let secondsLeft = 15;
@@ -256,12 +302,10 @@
 
         if (secondsLeft <= 0) {
           clearInterval(graceTimer);
-          statusArea.innerHTML = `
-            <div class="status-box locked-box">
-              <strong>Order #${activeOrder.id} Locked & Sent to Barista!</strong><br>
-              The 15-second grace window has expired. Preparation has started (Est. time: ~5 mins).
-            </div>
-          `;
+          activeOrder.status = 'Received';
+          baristaOrders.unshift(activeOrder);
+          renderCustomerOrderStatus();
+          renderBaristaQueue();
         }
       }, 1000);
     }
@@ -275,6 +319,64 @@
           Canceled within the 15-second grace window. Full refund of ${activeOrder.price} TRY issued.
         </div>
       `;
+    }
+
+    function renderCustomerOrderStatus() {
+      if (!activeOrder) return;
+      const statusArea = document.getElementById('order-status-area');
+      let pushHtml = '';
+
+      if (activeOrder.status === 'Ready') {
+        pushHtml = `<div class="push-alert">Push Notification: Your order #${activeOrder.id} is READY for pickup!</div>`;
+      } else if (activeOrder.status === 'Completed') {
+        pushHtml = `<div class="push-alert" style="background:#2e7d32;">Order #${activeOrder.id} Completed. Thank you for visiting cOFe!</div>`;
+      }
+
+      statusArea.innerHTML = `
+        <div class="status-box locked-box">
+          <strong>Order #${activeOrder.id} Locked & Sent to Barista!</strong><br>
+          Live Order Status: <strong>${activeOrder.status}</strong> (Est. prep time: ~5 mins)
+          ${pushHtml}
+        </div>
+      `;
+    }
+
+    function renderBaristaQueue() {
+      const queueDiv = document.getElementById('barista-queue');
+      if (baristaOrders.length === 0) {
+        queueDiv.innerHTML = `<p style="color: #90a4ae; font-style: italic;">No active orders in queue yet.</p>`;
+        return;
+      }
+
+      queueDiv.innerHTML = baristaOrders.map((order, index) => {
+        let actionBtn = '';
+        if (order.status === 'Received') {
+          actionBtn = `<button class="barista-btn" onclick="advanceOrderStatus(${index}, 'Preparing')">Start Preparing</button>`;
+        } else if (order.status === 'Preparing') {
+          actionBtn = `<button class="barista-btn" onclick="advanceOrderStatus(${index}, 'Ready')">Mark as Ready</button>`;
+        } else if (order.status === 'Ready') {
+          actionBtn = `<button class="barista-btn" onclick="advanceOrderStatus(${index}, 'Completed')">Complete Order</button>`;
+        }
+
+        return `
+          <div class="ticket-item">
+            <div><strong>Order #${order.id}</strong> — ${order.name} <span class="status-pill">${order.status}</span></div>
+            <div style="font-size: 14px; margin-top: 6px; color: #cfd8dc;">
+              Customization: ${order.details} | Notes: <strong>${order.notes}</strong>
+            </div>
+            ${actionBtn}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function advanceOrderStatus(index, nextStatus) {
+      baristaOrders[index].status = nextStatus;
+      if (activeOrder && activeOrder.id === baristaOrders[index].id) {
+        activeOrder.status = nextStatus;
+        renderCustomerOrderStatus();
+      }
+      renderBaristaQueue();
     }
   </script>
 
