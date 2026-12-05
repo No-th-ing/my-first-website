@@ -88,13 +88,31 @@
       margin-top: 10px;
     }
     button:hover { background-color: #5d4037; }
-    .success-box {
-      background: #e8f5e9;
-      border: 1px solid #a5d6a7;
-      color: #1b5e20;
+    .cancel-btn {
+      background-color: #c62828;
+      margin-top: 10px;
+    }
+    .cancel-btn:hover { background-color: #b71c1c; }
+    .status-box {
       padding: 15px;
       border-radius: 8px;
       margin-top: 15px;
+      line-height: 1.5;
+    }
+    .grace-box {
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      color: #6d4c41;
+    }
+    .locked-box {
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      color: #1b5e20;
+    }
+    .canceled-box {
+      background: #ffebee;
+      border: 1px solid #ef9a9a;
+      color: #b71c1c;
     }
   </style>
 </head>
@@ -179,11 +197,13 @@
 
     <button onclick="payOnline()">Pay Online Now</button>
 
-    <div id="payment-result" class="success-box" style="display: none;"></div>
+    <div id="order-status-area"></div>
   </div>
 
   <script>
     let currentDrink = null;
+    let graceTimer = null;
+    let activeOrder = null;
 
     function selectDrink(name, price, cardElement) {
       currentDrink = { name, price };
@@ -193,11 +213,11 @@
 
       document.getElementById('selected-item-label').innerText = `Selected: ${name} (${price} TRY)`;
       document.getElementById('customize-section').style.display = 'block';
-      document.getElementById('payment-result').style.display = 'none';
     }
 
     function payOnline() {
       if (!currentDrink) return;
+      if (graceTimer) clearInterval(graceTimer);
 
       const size = document.getElementById('size').value;
       const milk = document.getElementById('milk').value;
@@ -205,12 +225,55 @@
       const notes = document.getElementById('notes').value || 'None';
       const orderId = 'COFE-' + Math.floor(100 + Math.random() * 900);
 
-      const resultBox = document.getElementById('payment-result');
-      resultBox.style.display = 'block';
-      resultBox.innerHTML = `
-        <strong>Payment Approved! Order #${orderId}</strong><br>
-        Item: ${currentDrink.name} (${size}, ${milk}, ${sugar})<br>
-        Notes: ${notes} | Paid: ${currentDrink.price} TRY
+      activeOrder = {
+        id: orderId,
+        name: currentDrink.name,
+        price: currentDrink.price,
+        details: `${size}, ${milk}, ${sugar}`,
+        notes: notes
+      };
+
+      let secondsLeft = 15;
+      const statusArea = document.getElementById('order-status-area');
+
+      function renderGraceWindow() {
+        statusArea.innerHTML = `
+          <div class="status-box grace-box">
+            <strong>Payment Approved! Order #${activeOrder.id}</strong><br>
+            Item: ${activeOrder.name} (${activeOrder.details}) | Notes: ${activeOrder.notes}<br>
+            Grace window active: <strong><span id="timer-count">${secondsLeft}</span>s</strong> remaining to cancel.<br>
+            <button class="cancel-btn" onclick="cancelOrder()">Cancel Order (Full Refund)</button>
+          </div>
+        `;
+      }
+
+      renderGraceWindow();
+
+      graceTimer = setInterval(() => {
+        secondsLeft--;
+        const timerSpan = document.getElementById('timer-count');
+        if (timerSpan) timerSpan.innerText = secondsLeft;
+
+        if (secondsLeft <= 0) {
+          clearInterval(graceTimer);
+          statusArea.innerHTML = `
+            <div class="status-box locked-box">
+              <strong>Order #${activeOrder.id} Locked & Sent to Barista!</strong><br>
+              The 15-second grace window has expired. Preparation has started (Est. time: ~5 mins).
+            </div>
+          `;
+        }
+      }, 1000);
+    }
+
+    function cancelOrder() {
+      if (graceTimer) clearInterval(graceTimer);
+      const statusArea = document.getElementById('order-status-area');
+      statusArea.innerHTML = `
+        <div class="status-box canceled-box">
+          <strong>Order #${activeOrder.id} Canceled!</strong><br>
+          Canceled within the 15-second grace window. Full refund of ${activeOrder.price} TRY issued.
+        </div>
       `;
     }
   </script>
